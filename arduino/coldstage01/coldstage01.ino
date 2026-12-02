@@ -155,8 +155,8 @@ void loop ()
    * ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   */
   mosfetSwitch=digitalRead(4); 
-  if(mosfetSwitch==LOW) { // turn off current to Peltier
-    analogWrite(6,0);
+  /*if(mosfetSwitch==LOW) { // turn off current to Peltier
+    analogWrite(MPIN,0);
   } else {                // turn on current to Peltier
     usePot=digitalRead(5);
     if(usePot == LOW) {   // default set-point for PWM to 
@@ -189,7 +189,26 @@ void loop ()
       analogWrite(MPIN,potVal);
     }
     //delay(100*factor);
-  }
+  } */
+       if(rpi) {
+        if (Setpoint > -20.0) {
+          myPID.SetTunings(kpw,kiw,kdw);
+        } else {
+          myPID.SetTunings(kpc,kic,kdc);
+        }
+        //temperature_read=data_s[0] / numr;
+        myPID.Compute(); // call every loop, updates automatically at the time interval set
+        OutputC = Output;
+        OutputC=min(OutputC,OUTPUT_MIN);
+        OutputC=max(OutputC,OUTPUT_MAX);
+        if(isnan(OutputC)) OutputC = 0.;
+        if(Setpoint > 50.) OutputC = 0.;
+        analogWrite(MPIN,OutputC);
+        //Serial.println(Output);
+        //delay(500*factor);
+      } else {
+        analogWrite(MPIN,200); 
+      }
   /* ------------------------------------------------------------------
   */
   /*newmillis2=millis()/factor;
